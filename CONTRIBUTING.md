@@ -115,7 +115,7 @@ Maintainers release the gem:
 
 1. Update `lib/skill_bench/version.rb` and `CHANGELOG.md`, then run `bundle install` to update `Gemfile.lock`.
 2. Run `bundle exec rake package:verify` to build the gem and check its files.
-3. On the release commit, run the live test of the default OpenAI model. It is off unless the variable is set, because it makes paid API calls (a few cents), and it needs `SKILL_BENCH_OPENAI_API_KEY` or `OPENAI_API_KEY`. Start Docker first to exercise `run_command` too.
+3. On the release commit, run the live test of the default OpenAI model. It is off unless the variable is set, because it makes paid API calls (a few cents), and it needs `SKILL_BENCH_OPENAI_API_KEY` or `OPENAI_API_KEY`. Start Docker first, so the model can run `ls` and `cat` in the sandbox.
    ```bash
    SKILL_BENCH_LIVE_TEST=1 bundle exec ruby scripts/live_test.rb
    ```

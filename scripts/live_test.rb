@@ -6,7 +6,7 @@
 #   SKILL_BENCH_LIVE_TEST=1 bundle exec ruby scripts/live_test.rb
 #
 # It runs one bundled eval and needs SKILL_BENCH_OPENAI_API_KEY or OPENAI_API_KEY.
-# Start Docker first to exercise `run_command` too: without it, commands are refused.
+# The model may run `ls` and `cat`, in the sandbox only: start Docker first, or they are refused.
 
 require 'fileutils'
 require 'json'
@@ -71,18 +71,21 @@ module LiveTest
       FileUtils.mkdir_p([File.join(dir, 'evals'), File.join(dir, 'skills')])
       FileUtils.cp_r(File.join(ROOT, 'evals/skills', EVAL, 'basic'), File.join(dir, 'evals', EVAL))
       FileUtils.cp_r(File.join(ROOT, 'skills', EVAL), File.join(dir, 'skills', EVAL))
-      config = { provider: 'openai', config: { model: MODEL, api_key: nil } }
+      # Set both command keys, so a home skill-bench.json cannot let the model run commands on the host.
+      config = { provider: 'openai', config: { model: MODEL, api_key: nil },
+                 allowed_commands: %w[ls cat], allow_host_execution: false }
       File.write(File.join(dir, 'skill-bench.json'), JSON.pretty_generate(config))
     end
 
-    # Stops before any paid request when another model would be called.
+    # Stops before any paid request when another model or endpoint would be called.
     def eval_passed?(out)
       SkillBench::Config.reset
       provider = SkillBench::Services::ProviderResolver.call
       return passed?(out, [provider[:error].message]) unless provider[:success]
 
-      model = provider[:config][:model]
+      model, base_url = provider[:config].values_at(:model, :base_url)
       return passed?(out, ["configured model is #{model}, not #{MODEL}; unset the variable that names it"]) unless model == MODEL
+      return passed?(out, ["configured base_url is #{base_url}, not the OpenAI API; unset the variable that names it"]) if base_url
 
       result = SkillBench::Services::RunnerService.call(eval_name: EVAL, skill_names: [EVAL])
       describe(out, result)
@@ -102,6 +105,7 @@ module LiveTest
       agents, judges = answered.partition { |reply| !reply[:judge] }
       found = []
       found << "the eval failed: #{result.dig(:response, :error, :message)}" unless result[:success]
+      found << "a run hit the step limit: #{result[:cut_off].join(', ')}" unless Array(result[:cut_off]).empty?
       found << 'no agent reply had a tool call' if agents.none? { |reply| reply[:tool_calls].positive? }
       found << "expected 2 judge replies, got #{judges.size}" if judges.size < 2
       found + reply_problems(answered)

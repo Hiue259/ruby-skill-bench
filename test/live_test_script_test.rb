@@ -11,15 +11,17 @@ class LiveTestScriptTest < Minitest::Test
   SCRIPT = File.expand_path('../scripts/live_test.rb', __dir__)
 
   def setup
+    super
     @env = ENV.to_h
     ENV['SKILL_BENCH_OPENAI_API_KEY'] = 'test-key'
-    ENV.delete('SKILL_BENCH_OPENAI_MODEL')
+    %w[SKILL_BENCH_OPENAI_MODEL SKILL_BENCH_OPENAI_BASE_URL OPENAI_BASE_URL].each { |name| ENV.delete(name) }
     SkillBench::Execution::Sandbox.any_instance.stubs(:docker_available?).returns(false)
   end
 
   def teardown
     ENV.replace(@env)
     SkillBench::Config.reset
+    super # webmock/minitest resets the recorded requests here
   end
 
   def test_it_does_nothing_unless_enabled
@@ -66,6 +68,40 @@ class LiveTestScriptTest < Minitest::Test
     assert_not_requested :post, URL
   end
 
+  def test_makes_no_request_when_another_endpoint_is_configured
+    ENV['SKILL_BENCH_OPENAI_BASE_URL'] = 'https://proxy.example.com'
+
+    passed, output = run_live_test
+
+    refute passed
+    assert_includes output, 'https://proxy.example.com'
+    assert_not_requested :post, /chat/
+  end
+
+  def test_fails_when_a_run_hits_the_step_limit
+    stub_api(endless: true)
+
+    passed, output = run_live_test
+
+    refute passed
+    assert_includes output, 'step limit'
+  end
+
+  def test_refuses_commands_on_the_host_whatever_the_home_config_says
+    Dir.mktmpdir do |home|
+      ENV['HOME'] = home
+      File.write(File.join(home, 'skill-bench.json'), JSON.generate(allow_host_execution: true, allowed_commands: ['rspec']))
+      stub_api(call: ['run_command', { command: 'ls' }])
+
+      passed, output = run_live_test
+
+      assert passed, "run failed:\n#{output}"
+      assert_requested :post, URL, times: 2 do |request|
+        request.body.include?("'allow_host_execution' is not enabled")
+      end
+    end
+  end
+
   private
 
   def run_live_test
@@ -74,13 +110,13 @@ class LiveTestScriptTest < Minitest::Test
     [passed, out.string]
   end
 
-  def stub_api(tool_call: true, final_finish_reason: 'stop')
+  def stub_api(tool_call: true, final_finish_reason: 'stop', endless: false, call: ['read_file', { path: 'order_processor.rb' }])
     stub_request(:post, URL).to_return do |request|
       body = JSON.parse(request.body)
       reply = if !body['tools']
                 chat_reply({ role: 'assistant', content: judge_verdict }, 'stop')
-              elsif tool_call && body['messages'].none? { |message| message['role'] == 'tool' }
-                chat_reply(read_file_call, 'tool_calls')
+              elsif endless || (tool_call && body['messages'].none? { |message| message['role'] == 'tool' })
+                chat_reply(tool_call_message(*call), 'tool_calls')
               else
                 chat_reply({ role: 'assistant', content: 'Done.' }, final_finish_reason)
               end
@@ -93,8 +129,8 @@ class LiveTestScriptTest < Minitest::Test
       usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }
   end
 
-  def read_file_call
-    function = { name: 'read_file', arguments: JSON.generate(path: 'order_processor.rb') }
+  def tool_call_message(name, arguments)
+    function = { name: name, arguments: JSON.generate(arguments) }
     { role: 'assistant', content: nil, tool_calls: [{ id: 'call_1', type: 'function', function: function }] }
   end
 
