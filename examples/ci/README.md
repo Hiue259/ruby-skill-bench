@@ -23,7 +23,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
-      - run: gem install ruby-skill-bench
+      - run: gem install ruby-skill-bench -v "~> 2.2"
       - name: Check that every eval loads
         run: |
           skill-bench init --mock --force
@@ -56,4 +56,4 @@ The template was not tested on GitHub with a real key. Its comments explain why 
 
 This repository also has a reusable action that runs a whole directory of evals. The [testing guide](../../docs/testing-guide.md#ci-and-the-github-action) describes it.
 
-Both the template and the action install the newest published gem. To stay on one version, use `gem install ruby-skill-bench -v <version>` in the template, or the `version` input of the action (v2.2.1 or newer).
+The template and the action (v2.2.2 or newer) install the newest 2.x gem, so 3.0 does not reach them. To stay on one release, use `gem install ruby-skill-bench -v <version>` in the template, or the `version` input of the action (v2.2.1 or newer).
