@@ -61,9 +61,9 @@ module SkillBench
       rescue Errno::ENOENT
         raise ArgumentError, 'skill-bench.json not found in the current directory. Create it with `skill-bench init --openai` ' \
                              '(or another provider), or with `skill-bench init --mock` to work offline.'
-      rescue JSON::ParserError
-        # The parser's message can quote the file, which may hold an API key.
-        raise ArgumentError, 'skill-bench.json is not valid JSON.'
+      rescue SkillBench::Config::JsonFile::ParseError => e
+        # Its message names the file and the place, never the file's contents.
+        raise ArgumentError, "#{e.message}."
       end
 
       def resolve_provider_config(provider)

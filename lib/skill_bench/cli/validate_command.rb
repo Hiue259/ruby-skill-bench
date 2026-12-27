@@ -2,6 +2,7 @@
 
 require 'json'
 require 'optparse'
+require_relative '../config/json_file'
 
 module SkillBench
   module Cli
@@ -107,7 +108,7 @@ module SkillBench
         when :missing
           fail_result('config', "#{path} not found")
         when :invalid_json
-          fail_result('config', "#{path} is not valid JSON: #{config_data[:message]}")
+          fail_result('config', config_data[:message])
         else
           validate_config_shape(path, config_data[:data])
         end
@@ -197,7 +198,7 @@ module SkillBench
       def load_config_data(path)
         return { status: :missing } unless File.exist?(path)
 
-        { status: :ok, data: JSON.parse(File.read(path), symbolize_names: true) }
+        { status: :ok, data: SkillBench::Config::JsonFile.read(path) }
       rescue JSON::ParserError => e
         { status: :invalid_json, message: e.message }
       end
