@@ -9,8 +9,13 @@ module SkillBench
         allow_host_execution: ['must be true or false', ->(value) { [true, false].include?(value) }],
         allowed_commands: ['must be an array', ->(value) { value.is_a?(Array) }],
         command_argument_constraints: [
-          'must be an object of arrays',
-          ->(value) { value.is_a?(Hash) && value.values.all? { |list| list.nil? || list.is_a?(Array) } }
+          'must be an object of arrays of texts',
+          # A nested list or object would be matched as its printed form, which no argument contains.
+          lambda do |value|
+            value.is_a?(Hash) && value.values.all? do |list|
+              list.nil? || (list.is_a?(Array) && list.none? { |item| item.is_a?(Array) || item.is_a?(Hash) })
+            end
+          end
         ],
         max_execution_time: ['must be a positive number', ->(value) { value.is_a?(Numeric) && value.positive? }]
       }.freeze

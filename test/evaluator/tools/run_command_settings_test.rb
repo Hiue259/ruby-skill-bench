@@ -49,7 +49,8 @@ module SkillBench
         Open3.expects(:popen3).never
         SkillBench::Config.allow_host_execution = true
 
-        [false, true, '', 'echo -n', 5, [], [['echo']], { 'echo' => '-n' }, { 'echo' => '' }, { 'rake' => false }].each do |value|
+        [false, true, '', 'echo -n', 5, [], [['echo']], { 'echo' => '-n' }, { 'echo' => '' }, { 'rake' => false },
+         { 'echo' => [['-n']] }, { 'echo' => [{ 'flag' => '-n' }] }].each do |value|
           SkillBench::Config.command_argument_constraints = value
 
           assert_match(/'command_argument_constraints' must be an object of arrays/, run_echo, "value #{value.inspect}")

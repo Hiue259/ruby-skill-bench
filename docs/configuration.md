@@ -51,7 +51,7 @@ Top level:
 | `command_argument_constraints` | `{}` | Arguments to refuse, per command. |
 | `skill_sources` | `{}` | Extra directories to search for skills. |
 
-The four command settings are type-checked: `allow_host_execution` is `true` or `false` without quotes, `allowed_commands` is an array, `command_argument_constraints` is an object whose values are arrays, and `max_execution_time` is a number above zero (`validate` asks for a whole number). With a wrong type, SkillBench prints a warning and refuses every command. `null` counts as not set.
+The four command settings are type-checked: `allow_host_execution` is `true` or `false` without quotes, `allowed_commands` is an array, `command_argument_constraints` is an object whose values are arrays of texts (no nested arrays or objects), and `max_execution_time` is a number above zero (`validate` asks for a whole number). With a wrong type, SkillBench prints a warning and refuses every command. `null` counts as not set.
 
 Inside `config`:
 
