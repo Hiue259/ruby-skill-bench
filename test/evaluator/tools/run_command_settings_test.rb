@@ -34,6 +34,39 @@ module SkillBench
         end
       end
 
+      def test_allowed_commands_must_be_an_array
+        Open3.expects(:popen3).never
+        SkillBench::Config.allow_host_execution = true
+
+        ['echo_wrapper', 'echo', true, 5, { 'echo' => true }].each do |value|
+          SkillBench::Config.allowed_commands = value
+
+          assert_match(/'allowed_commands' must be an array/, run_echo, "value #{value.inspect}")
+        end
+      end
+
+      def test_malformed_constraints_refuse
+        Open3.expects(:popen3).never
+        SkillBench::Config.allow_host_execution = true
+
+        [false, true, '', 'echo -n', 5, [], [['echo']], { 'echo' => '-n' }, { 'echo' => '' }, { 'rake' => false }].each do |value|
+          SkillBench::Config.command_argument_constraints = value
+
+          assert_match(/'command_argument_constraints' must be an object of arrays/, run_echo, "value #{value.inspect}")
+        end
+      end
+
+      def test_invalid_time_limit_refuses
+        Open3.expects(:popen3).never
+        SkillBench::Config.allow_host_execution = true
+
+        ['30', 0, -1, true, false, [], {}].each do |value|
+          SkillBench::Config.max_execution_time = value
+
+          assert_match(/'max_execution_time' must be a positive number/, run_echo, "value #{value.inspect}")
+        end
+      end
+
       private
 
       def run_echo

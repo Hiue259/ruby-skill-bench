@@ -4,6 +4,7 @@ require 'pathname'
 require_relative 'config/defaults'
 require_relative 'config/store'
 require_relative 'config/applier'
+require_relative 'config/command_settings'
 require_relative 'config/json_loader'
 require_relative 'config/env_overrides'
 require_relative 'config/facade_readers'
@@ -102,6 +103,13 @@ module SkillBench
       # The name is the skill-bench.json key and part of the public facade.
       def allow_host_execution # rubocop:disable Naming/PredicateMethod
         store.allow_host_execution == true
+      end
+
+      # Checks the command settings as configured, before any defaulting.
+      #
+      # @return [Array<String>] one message per wrong type; any message means commands must be refused
+      def command_setting_errors
+        Config::CommandSettings.errors(Config::CommandSettings::RULES.keys.to_h { |name| [name, store.public_send(name)] })
       end
 
       # Returns the optional per-command argument constraints.
