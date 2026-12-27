@@ -98,9 +98,10 @@ module SkillBench
       # Returns whether commands may run directly on the host when no sandbox
       # isolation (container) is active. Defaults to false (fail closed).
       #
-      # @return [Boolean] true when un-isolated host execution is explicitly enabled
-      def allow_host_execution
-        store.allow_host_execution || false
+      # @return [Boolean] true only when the setting is the boolean true
+      # The name is the skill-bench.json key and part of the public facade.
+      def allow_host_execution # rubocop:disable Naming/PredicateMethod
+        store.allow_host_execution == true
       end
 
       # Returns the optional per-command argument constraints.
