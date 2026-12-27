@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'provider'
+require_relative '../config/json_file'
 
 module SkillBench
   module Models
@@ -19,9 +20,9 @@ module SkillBench
       # @param path [String] Path to config file (default: skill-bench.json)
       # @return [SkillBench::Models::Config] Loaded config instance
       # @raise [Errno::ENOENT] if config file not found
+      # @raise [SkillBench::Config::JsonFile::ParseError] if the file is not valid JSON
       def self.load(path = 'skill-bench.json')
-        raw_data = JSON.parse(File.read(path), symbolize_names: true)
-        new(raw_data)
+        new(SkillBench::Config::JsonFile.read(path))
       end
 
       # Returns the configuration for a path, memoizing the parse per run.

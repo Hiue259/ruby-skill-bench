@@ -66,7 +66,7 @@ Where each part runs:
 
 ## Using SkillBench Safely
 
-1. Keep API keys in environment variables. If you put one in `skill-bench.json`, add that file to `.gitignore`. A syntax error in the file can print part of the key.
+1. Keep API keys in environment variables. If you put one in `skill-bench.json`, add that file to `.gitignore`.
 2. Use a separate key with a spending limit.
 3. With a gateway, set its URL under `config`, so that the agents and the judge both use it. See [URLs, endpoints and regions](docs/configuration.md#urls-endpoints-and-regions).
 4. Leave `allowed_commands` out unless an eval needs a command. Never add commands for skills you do not trust.

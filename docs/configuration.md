@@ -350,8 +350,8 @@ It can also report a missing model for `azure`, `gemini` or `ollama` when the fi
 **`Configuration error: skill-bench.json not found in the current directory`**
 SkillBench reads the file from the directory you run in. Change to that directory, or create the file with `skill-bench init --<provider>`, for example `skill-bench init --openai`. To work offline, use `skill-bench init --mock`.
 
-**`Configuration error: skill-bench.json is not valid JSON`**
-Often a missing or extra comma. The warning before the report names the line.
+**`Configuration error: skill-bench.json is not valid JSON (line 3, column 7)`**
+Often a missing or extra comma. SkillBench names the file, adds the line and column when the JSON parser reports them, and never prints the file's contents.
 
 **`Configuration error: skill-bench.json has no "provider"`**
 Add one of the names in [Providers](#providers).

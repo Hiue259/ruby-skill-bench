@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'command_settings'
+require_relative 'json_file'
 
 module SkillBench
   class Config
@@ -27,7 +28,7 @@ module SkillBench
       #
       # @return [Hash] result envelope with normalized configuration values
       def call
-        data = JSON.parse(File.read(@path), symbolize_names: true)
+        data = JsonFile.read(@path)
         return warn_invalid_config unless data.is_a?(Hash)
 
         warn_command_settings(data)
@@ -86,10 +87,7 @@ module SkillBench
       end
 
       def log_parse_error(error)
-        warn "Warning: Failed to parse config file at #{@path}. It might be malformed or empty."
-        warn error.message
-        backtrace = Array(error.backtrace).first(5)
-        warn backtrace.join("\n") unless backtrace.empty?
+        warn "Warning: Failed to parse config file: #{error.message}. Skipping it."
       end
 
       def success(config)

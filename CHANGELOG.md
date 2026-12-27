@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - The command settings in `skill-bench.json` are type-checked. Before, `"allow_host_execution": "false"` (with quotes) let allowed commands run on your machine when Docker was not active, and `allowed_commands` written as a string also accepted any command whose name was part of it. Only the boolean `true` now allows host execution, and a command setting with a wrong type refuses every command, with a warning. `validate` reports it. (GHSA-px3x-pp89-vrc9)
+- A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
 
 ## [2.2.1] - 2026-12-22
 
