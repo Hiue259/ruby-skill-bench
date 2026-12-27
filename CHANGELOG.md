@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
-- A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file, the line and the column instead. (#199)
+- A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
 
 ## [2.2.1] - 2026-12-22
 
