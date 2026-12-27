@@ -49,6 +49,15 @@ class LiveTestScriptTest < Minitest::Test
     assert_includes output, 'finish_reason length'
   end
 
+  def test_fails_when_a_reply_was_filtered
+    stub_api(final_finish_reason: 'content_filter')
+
+    passed, output = run_live_test
+
+    refute passed
+    assert_includes output, 'finish_reason content_filter'
+  end
+
   def test_fails_without_a_tool_call
     stub_api(tool_call: false)
 
