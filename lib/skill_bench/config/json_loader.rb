@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative 'command_settings'
 
 module SkillBench
   class Config
@@ -29,6 +30,7 @@ module SkillBench
         data = JSON.parse(File.read(@path), symbolize_names: true)
         return warn_invalid_config unless data.is_a?(Hash)
 
+        warn_command_settings(data)
         success_data = data.slice(:current_llm_provider, :max_execution_time, :allowed_commands, :allow_host_execution, :command_argument_constraints, :skill_sources).compact
         success_data[:current_llm_provider] ||= data[:provider] if data.key?(:provider)
         success(success_data.merge(providers: with_config_model(normalized_providers(data[:providers]), data)))
@@ -45,6 +47,14 @@ module SkillBench
       def warn_invalid_config
         warn "Warning: Config file at #{@path} is not a valid JSON hash. Skipping."
         failure('Config file is not a valid JSON hash')
+      end
+
+      # The values are kept, so that they override the home file and are refused
+      # when a command runs.
+      def warn_command_settings(data)
+        CommandSettings.errors(data).each do |error|
+          warn "Warning: config file at #{@path}: #{error}. Commands are refused while this value applies."
+        end
       end
 
       def normalized_providers(providers_data)
