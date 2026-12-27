@@ -58,8 +58,10 @@ jobs:
       - name: Install with json 2
         run: bundle install
 
+      # A block scalar: in a plain one, YAML reads " #" as the start of a comment.
       - name: Check that json 2 is loaded
-        run: bundle exec ruby -e 'require "json"; abort "json #{JSON::VERSION}" unless JSON::VERSION.start_with?("2.")'
+        run: |
+          bundle exec ruby -e 'require "json"; abort "json #{JSON::VERSION}" unless JSON::VERSION.start_with?("2.")'
 
       - name: Run minitest
         run: bundle exec rake test
