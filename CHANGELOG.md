@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- The command settings in `skill-bench.json` are type-checked. Before, `"allow_host_execution": "false"` (with quotes) let allowed commands run on your machine when Docker was not active, and `allowed_commands` written as a string also accepted any command whose name was part of it. Only the boolean `true` now allows host execution, and a command setting with a wrong type refuses every command, with a warning. `validate` reports it. (GHSA-px3x-pp89-vrc9)
+
 ## [2.2.1] - 2026-12-22
 
 OpenAI shuts down `gpt-4o`, the old default OpenAI model, on January 14, 2027. If your `skill-bench.json` names `gpt-4o`, change `config.model`: upgrading does not change your file.

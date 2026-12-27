@@ -124,6 +124,18 @@ module SkillBench
         assert_includes output, 'nope.json'
       end
 
+      def test_wrong_typed_command_settings_fail
+        write_config(provider: 'mock', allow_host_execution: 'false', allowed_commands: 'rspec', command_argument_constraints: [])
+
+        exit_code = nil
+        output = capture_stdout { exit_code = ValidateCommand.call([]) }
+
+        assert_equal 1, exit_code
+        assert_includes output, "'allow_host_execution' must be true or false"
+        assert_includes output, "'allowed_commands' must be an array"
+        assert_includes output, "'command_argument_constraints' must be an object of arrays"
+      end
+
       def test_invalid_provider_in_config_fails
         write_config(provider: 'not-a-provider', max_execution_time: 30, config: {})
 
