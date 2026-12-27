@@ -23,7 +23,8 @@ module SkillBench
     def test_runtime_dependencies_use_the_updated_json_and_parallel_majors
       dependencies = @spec.dependencies.to_h { |dependency| [dependency.name, dependency.requirement] }
 
-      assert_equal Gem::Requirement.new('~> 3.0'), dependencies.fetch('json')
+      # json 2 too, for bundles with tools that need json below 3; 2.21.2 is the security floor.
+      assert_equal Gem::Requirement.new('>= 2.21.2', '< 4'), dependencies.fetch('json')
       assert_equal Gem::Requirement.new('~> 2.0'), dependencies.fetch('parallel')
     end
 

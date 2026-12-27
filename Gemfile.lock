@@ -4,7 +4,7 @@ PATH
     ruby-skill-bench (2.2.1)
       cgi (~> 0.5.2)
       faraday (~> 2.14)
-      json (~> 3.0)
+      json (>= 2.21.2, < 4)
       parallel (~> 2.0)
 
 GEM
