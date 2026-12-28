@@ -1,10 +1,54 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'open3'
+require 'tmpdir'
 
 module SkillBench
   class ReactAgent
     class ToolExecutorTest < Minitest::Test
+      def test_a_read_file_with_bytes_that_are_not_utf8_can_be_sent
+        Dir.mktmpdir do |dir|
+          File.binwrite(File.join(dir, 'blob'), "caf\xE9 \xFF\x00".b)
+
+          content = execute('read_file', { path: 'blob' }, dir)
+
+          assert_equal "caf\u{FFFD} \u{FFFD}\u0000", content
+          assert_includes JSON.generate(content: content), 'caf'
+        end
+      end
+
+      def test_command_output_with_bytes_that_are_not_utf8_can_be_sent
+        Dir.mktmpdir do |dir|
+          File.binwrite(File.join(dir, 'blob'), "caf\xE9".b)
+          SkillBench::Config.stubs(:allowed_commands).returns(['cat'])
+          SkillBench::Config.stubs(:allow_host_execution).returns(true)
+
+          content = execute('run_command', { command: 'cat blob' }, dir)
+
+          assert_predicate content, :valid_encoding?
+          assert_equal Encoding::UTF_8, content.encoding
+          assert_includes content, "caf\u{FFFD}"
+        end
+      end
+
+      def test_valid_utf8_is_unchanged_without_a_utf8_locale
+        Dir.mktmpdir do |dir|
+          File.write(File.join(dir, 'notes'), "naïve ✓\n")
+          script = <<~RUBY
+            require 'skill_bench/agent/react_agent/tool_executor'
+            call = { 'id' => '1', 'function' => { 'name' => 'read_file', 'arguments' => '{"path":"notes"}' } }
+            $stdout.binmode.write(SkillBench::Agent::ReactAgent::ToolExecutor.call([call], ARGV[0]).first[:content])
+          RUBY
+          lib = File.expand_path('../../../lib', __dir__)
+
+          output, status = Open3.capture2({ 'LANG' => 'C', 'LC_ALL' => 'C' }, RbConfig.ruby, '-I', lib, '-e', script, dir, binmode: true)
+
+          assert_predicate status, :success?
+          assert_equal "naïve ✓\n".b, output.b
+        end
+      end
+
       def test_call_executes_tools_and_returns_messages
         tool_calls = [
           { 'id' => 'call_1', 'function' => { 'name' => 'read_file', 'arguments' => '{"path":"test.txt"}' } }
@@ -68,6 +112,13 @@ module SkillBench
 
         assert_equal 'tool', result[1][:role]
         assert_includes result[1][:content], 'bad path'
+      end
+
+      private
+
+      def execute(name, arguments, dir)
+        call = { 'id' => '1', 'function' => { 'name' => name, 'arguments' => JSON.generate(arguments) } }
+        Agent::ReactAgent::ToolExecutor.call([call], dir).first[:content]
       end
     end
   end

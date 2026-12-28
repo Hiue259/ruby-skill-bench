@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
 
+### Fixed
+- A tool result with bytes that are not UTF-8, such as from a binary file, no longer fails the eval. Those bytes are replaced before the result is sent, cached or reported. (#203)
+- Tool arguments that are not a JSON object with the required string values now return an error to the model. Before, `write_file` could create a file named `path`, or write an empty file when `content` was missing. (#205)
+
 ### Changed
 - `gpt-6-luna`, the default OpenAI model since 2.2.1, has now run an eval against the live API, with tool calls and both judge requests. (#200)
 - The gem accepts `json` 2.21.2 or newer as well as 3.x, so it installs next to tools that need `json` below 3. (#202)

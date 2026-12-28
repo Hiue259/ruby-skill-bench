@@ -13,7 +13,7 @@ module SkillBench
         MAIN_ARGUMENTS = { 'read_file' => 'path', 'write_file' => 'path', 'run_command' => 'command' }.freeze
 
         # Every way read_file can fail. File contents that merely start with "Error:" do not match.
-        READ_ERROR = /\AError(?: reading file: |: (?:File not found\z|File is not readable\z|Invalid path\. |Tool call failed: ))/
+        READ_ERROR = /\AError(?: reading file: |: (?:File not found\z|File is not readable\z|Invalid path\. |Invalid arguments\. |Tool call failed: ))/
 
         # How each tool's result text shows success or failure.
         STATUS_CHECKS = {
