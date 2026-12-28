@@ -51,6 +51,8 @@ module SkillBench
         { success: true, response: { data: parsed } }
       rescue JSON::ParserError => e
         { success: false, response: { error: { message: "Invalid JSON: #{e.message}" } } }
+      rescue ProjectFile::InvalidEncodingError => e
+        { success: false, response: { error: { message: e.message } } }
       end
 
       def validate(data)

@@ -88,6 +88,32 @@ class Utf8FilesTest < Minitest::Test
     end
   end
 
+  def test_an_invalid_config_file_gets_the_json_result_of_a_config_error
+    in_project do |dir|
+      File.binwrite(File.join(dir, 'skill-bench.json'), "\"caf\xE9\"".b)
+
+      output, status = run_eval(dir)
+
+      refute_predicate status, :success?, output
+      assert_includes output.scrub, '"success": false'
+      assert_match(/skill-bench\.json is not valid UTF-8\.(?!\.)/, output.scrub)
+    end
+  end
+
+  def test_validate_still_prints_its_report
+    { 'skill-bench.json' => '[FAIL] config', 'evals/demo/criteria.json' => '[FAIL] criteria' }.each do |name, line|
+      in_project do |dir|
+        File.binwrite(File.join(dir, name), "\"caf\xE9\"".b)
+
+        output, status = skill_bench(dir, 'validate', '--criteria', 'evals/demo/criteria.json')
+
+        refute_predicate status, :success?, output
+        assert_includes output.scrub, line, name
+        assert_includes output.scrub, 'provider key', name
+      end
+    end
+  end
+
   def test_no_agent_starts_when_the_skill_section_cannot_be_read
     in_project do |dir|
       SkillBench::Services::PromptBuilderService.stubs(:build_context).raises(SkillBench::ProjectFile::InvalidEncodingError, 'x')
@@ -114,8 +140,11 @@ class Utf8FilesTest < Minitest::Test
   end
 
   def run_eval(dir)
-    output, status = Open3.capture2e(C_LOCALE, RbConfig.ruby, '-I', LIB, EXE, 'run', 'demo', '--skill', 'demo', '--format', 'json',
-                                     chdir: dir, binmode: true)
+    skill_bench(dir, 'run', 'demo', '--skill', 'demo', '--format', 'json')
+  end
+
+  def skill_bench(dir, *arguments)
+    output, status = Open3.capture2e(C_LOCALE, RbConfig.ruby, '-I', LIB, EXE, *arguments, chdir: dir, binmode: true)
     [output.force_encoding(Encoding::UTF_8), status]
   end
 
