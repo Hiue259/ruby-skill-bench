@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+OpenAI shuts down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on January 14, 2027. If your `skill-bench.json` names one of them, change `config.model` to `gpt-6-luna`: upgrading does not change your file.
+
 ### Security
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
+
+### Added
+- `run`, `compare`, `eval generate` and `validate` warn on stderr when the OpenAI model is one that shuts down on January 14, 2027. Reports on stdout and exit codes stay the same. (#236)
 
 ### Fixed
 - Links in the installed gem point to packaged docs or the source repository, and package verification rejects missing relative link targets. Gem metadata links to the documentation, changelog and issue tracker. (#231)

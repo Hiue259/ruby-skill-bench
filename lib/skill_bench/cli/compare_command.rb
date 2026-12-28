@@ -5,6 +5,7 @@ require_relative '../services/variant_parser'
 require_relative '../services/comparison_runner'
 require_relative '../services/comparison_reporter'
 require_relative '../services/exit_code_calculator'
+require_relative 'retiring_model_warning'
 
 module SkillBench
   module Cli
@@ -36,6 +37,7 @@ module SkillBench
         return error_missing_variant_b unless options[:variant_b]
         return error_missing_eval unless options[:eval]
 
+        RetiringModelWarning.call
         variant_a = Services::VariantParser.call(options[:variant_a])
         variant_b = Services::VariantParser.call(options[:variant_b])
 

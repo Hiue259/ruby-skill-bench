@@ -132,7 +132,7 @@ Rules for a base URL:
 
 SkillBench uses the Chat Completions API, and the agents need tools. OpenAI does not support tools there for every model: `gpt-6-astra` and `gpt-6.1-sol`, for example, need the Responses API, which SkillBench does not use. For `gpt-6-luna` and `gpt-6-sol`, SkillBench turns reasoning off in the agents' requests, because they accept tools only that way. The judge keeps the model's default.
 
-OpenAI shuts down `gpt-4o`, the default of earlier versions, on January 14, 2027. If your `skill-bench.json` names it, change `config.model`.
+OpenAI shuts down `gpt-4o`, the default of earlier versions, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on January 14, 2027. Upgrading SkillBench does not change your `skill-bench.json`. If it names one of them, or a dated snapshot such as `gpt-4o-2024-08-06`, change `config.model` to `gpt-6-luna`. If `SKILL_BENCH_OPENAI_MODEL` or `OPENAI_MODEL` is set, change or unset it too, because it wins over the file. Until then, `run`, `compare`, `eval generate` and `validate` print a warning on stderr.
 
 ### Azure
 

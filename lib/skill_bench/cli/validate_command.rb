@@ -3,6 +3,7 @@
 require 'json'
 require 'optparse'
 require_relative '../config/json_file'
+require_relative 'retiring_model_warning'
 
 module SkillBench
   module Cli
@@ -37,6 +38,8 @@ module SkillBench
         options = parse_options
         config_path = options[:config] || SkillBench::Config::CONFIG_FILENAME
         config_data = load_config_data(config_path)
+        # After the checks have their data: a pipe or a redirected file can be read only once.
+        RetiringModelWarning.call(config_path) if File.file?(config_path)
         results = [
           check_criteria(options),
           check_eval_files(options),
