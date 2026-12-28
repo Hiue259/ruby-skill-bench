@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative '../project_file'
 
 module SkillBench
   module Models
@@ -18,7 +19,7 @@ module SkillBench
         file = File.join(eval_path, FILENAME)
         return [] unless File.exist?(file)
 
-        messages = JSON.parse(File.read(file))
+        messages = JSON.parse(ProjectFile.read(file))
         valid = messages.is_a?(Array) && messages.all? { |message| message.is_a?(String) && !message.strip.empty? }
         raise "Failed to load #{FILENAME}: expected a JSON array of non-blank strings" unless valid
 

@@ -2,6 +2,7 @@
 
 require_relative '../../evaluation/generator'
 require_relative '../../commands/eval_new'
+require_relative '../retiring_model_warning'
 
 module SkillBench
   module Cli
@@ -80,6 +81,7 @@ module SkillBench
             skill_name = argv.shift
             return error_missing('skill name is required') unless skill_name
 
+            RetiringModelWarning.call
             options = { eval_name: "#{skill_name}-eval", **options_parser.options }
             eval_name = options[:eval_name]
             result = Evaluation::Generator.new(skill_name: skill_name, **options).call

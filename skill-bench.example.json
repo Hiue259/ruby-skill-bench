@@ -2,7 +2,7 @@
   "provider": "openai",
   "config": {
     "api_key": null,
-    "model": "gpt-4o"
+    "model": "gpt-6-luna"
   },
   "skill_sources": {
     "core": "../ruby-core-skills/skills",

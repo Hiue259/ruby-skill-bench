@@ -5,6 +5,9 @@ source 'https://rubygems.org'
 # Runtime dependencies are declared in ruby-skill-bench.gemspec.
 gemspec
 
+# CI sets this to also test the older json major the gemspec allows.
+gem 'json', ENV.fetch('JSON_VERSION') if ENV.key?('JSON_VERSION')
+
 group :development, :test do
   gem 'bundler-audit', '~> 0.9', require: false
   gem 'minitest', '~> 6.0'

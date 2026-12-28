@@ -13,9 +13,9 @@ module SkillBench
         # @param tool_calls [Array<Hash>] The tool calls requested by the LLM.
         # @param working_dir [String] The directory where tools should operate.
         # @param container_id [String, nil] The Docker container ID for isolated execution.
-        # @return [Array<Hash>] An array of message hashes containing tool results.
+        # @return [Array<Hash>] An array of message hashes containing tool results, as valid UTF-8.
         def self.call(tool_calls, working_dir, container_id = nil)
-          tool_calls.map do |tool_call|
+          messages = tool_calls.map do |tool_call|
             function_name = tool_call.dig('function', 'name')
             next tool_error_message(tool_call, 'Missing function name') unless function_name
 
@@ -29,7 +29,18 @@ module SkillBench
               tool_error_message(tool_call, error_msg)
             end
           end
+          messages.each { |message| message[:content] = sendable_text(message[:content]) }
         end
+
+        # Files and commands can return any bytes, but a request, a cache key and a
+        # report can only carry UTF-8. Valid UTF-8 keeps its bytes, whatever the locale.
+        #
+        # @param content [String] The tool result.
+        # @return [String] A UTF-8 copy, with invalid bytes replaced.
+        def self.sendable_text(content)
+          content.to_s.b.force_encoding(Encoding::UTF_8).scrub
+        end
+        private_class_method :sendable_text
 
         # Executes a single tool call and returns the result message.
         #

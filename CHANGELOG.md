@@ -7,9 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+OpenAI shuts down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on January 14, 2027. If your `skill-bench.json` names one of them, change `config.model` to `gpt-6-luna`: upgrading does not change your file.
+
 ### Security
 - The command settings in `skill-bench.json` are type-checked. Before, `"allow_host_execution": "false"` (with quotes) let allowed commands run on your machine when Docker was not active, and `allowed_commands` written as a string also accepted any command whose name was part of it. Only the boolean `true` now allows host execution, and a command setting with a wrong type refuses every command, with a warning. `validate` reports it. (GHSA-px3x-pp89-vrc9)
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
+
+### Added
+- `run`, `compare`, `eval generate` and `validate` warn on stderr when the OpenAI model is one that shuts down on January 14, 2027. Reports on stdout and exit codes stay the same. (#236)
+
+### Fixed
+- Links in the installed gem point to packaged docs or the source repository, and package verification rejects missing relative link targets. Gem metadata links to the documentation, changelog and issue tracker. (#231)
+- A tool result with bytes that are not UTF-8, such as from a binary file, no longer fails the eval. Those bytes are replaced before the result is sent, cached or reported. (#203)
+- Tool arguments that are not a JSON object with the required string values now return an error to the model. Before, `write_file` could create a file named `path`, or write an empty file when `content` was missing. (#205)
+- Config, skill and eval files are read as UTF-8 whatever the locale, so a non-ASCII character no longer fails a run under `LANG=C`. A file that is not valid UTF-8 now stops the run and is named. (#204)
+
+### Changed
+- `gpt-6-luna`, the default OpenAI model since 2.2.1, has now run an eval against the live API, with tool calls and both judge requests. (#200)
+- The gem accepts `json` 2.21.2 or newer as well as 3.x, so it installs next to tools that need `json` below 3. (#202)
+- Without a `version` input, the GitHub Action installs the newest 2.x from 2.2 on instead of the latest gem, and the CI examples pin the same, so 3.0 does not reach them. Action tags up to v2.2.1 still install the latest gem. (#201)
+- If you change the model, for example from `gpt-4o` before it shuts down on January 14, 2027, move `.skill-bench-trends.json` aside first. The history records no model, so the next trend would compare two models. (#200)
 
 ## [2.2.1] - 2026-12-22
 

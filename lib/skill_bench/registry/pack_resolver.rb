@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative '../project_file'
 
 module SkillBench
   module Registry
@@ -13,7 +14,7 @@ module SkillBench
 
       # @param registry_path [String] Path to registry.json manifest
       def initialize(registry_path)
-        @manifest = JSON.parse(File.read(registry_path))
+        @manifest = JSON.parse(ProjectFile.read(registry_path))
       end
 
       # Resolves a skill path within a named pack.
@@ -38,7 +39,7 @@ module SkillBench
         tile_path = skill_list_path(source_path, pack['tile'] || 'tile.json')
         return nil unless tile_path
 
-        tile = JSON.parse(File.read(tile_path))
+        tile = JSON.parse(ProjectFile.read(tile_path))
 
         # 1. Try to resolve directly
         resolved = resolve_direct(tile, source_path, skill_name)

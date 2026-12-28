@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative 'project_file'
 
 module SkillBench
   # Loads, validates, and represents evaluation criteria from criteria.json.
@@ -68,7 +69,7 @@ module SkillBench
     def load_json
       return missing_file_result unless File.exist?(path)
 
-      data = JSON.parse(File.read(path))
+      data = JSON.parse(ProjectFile.read(path))
       { success: true, response: { data: data } }
     rescue JSON::ParserError => e
       { success: false, response: { error: { message: "Invalid JSON: #{e.message}" } } }
