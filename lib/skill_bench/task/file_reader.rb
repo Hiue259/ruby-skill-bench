@@ -2,6 +2,7 @@
 
 require 'pathname'
 require_relative '../error_logger'
+require_relative '../project_file'
 
 module SkillBench
   module Task
@@ -58,7 +59,7 @@ module SkillBench
           }
         end
 
-        content = File.read(file_path)
+        content = ProjectFile.read(file_path)
         { success: true, response: { content: content } }
       rescue StandardError => e
         SkillBench::ErrorLogger.log_error(e, "Task::FileReader##{filename} Error")

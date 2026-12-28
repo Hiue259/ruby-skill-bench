@@ -4,6 +4,7 @@ require 'json'
 require 'pathname'
 require_relative '../criteria'
 require_relative 'follow_ups'
+require_relative '../project_file'
 
 module SkillBench
   module Models
@@ -78,7 +79,7 @@ module SkillBench
       # @return [String] Task description or empty string if file doesn't exist
       def self.load_task(path)
         task_md = path.join('task.md')
-        task_md.exist? ? File.read(task_md) : ''
+        task_md.exist? ? ProjectFile.read(task_md) : ''
       end
 
       # Load evaluation criteria from criteria.json
@@ -105,7 +106,7 @@ module SkillBench
         metadata_file = path.join('metadata.json')
         return {} unless metadata_file.exist?
 
-        metadata = JSON.parse(File.read(metadata_file))
+        metadata = JSON.parse(ProjectFile.read(metadata_file))
         # A lone string has always been accepted and ignored.
         return metadata if metadata.is_a?(Hash) || metadata.is_a?(String)
 

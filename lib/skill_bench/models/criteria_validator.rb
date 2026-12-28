@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative '../project_file'
 
 module SkillBench
   module Models
@@ -46,10 +47,12 @@ module SkillBench
       end
 
       def parse_json(file_path)
-        parsed = JSON.parse(File.read(file_path), symbolize_names: true)
+        parsed = JSON.parse(ProjectFile.read(file_path), symbolize_names: true)
         { success: true, response: { data: parsed } }
       rescue JSON::ParserError => e
         { success: false, response: { error: { message: "Invalid JSON: #{e.message}" } } }
+      rescue ProjectFile::InvalidEncodingError => e
+        { success: false, response: { error: { message: e.message } } }
       end
 
       def validate(data)

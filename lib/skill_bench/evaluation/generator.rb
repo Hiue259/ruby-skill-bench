@@ -119,7 +119,7 @@ module SkillBench
 
       def read_skill_content(skill_path)
         skill_md = File.join(skill_path, 'SKILL.md')
-        File.exist?(skill_md) ? File.read(skill_md) : ''
+        File.exist?(skill_md) ? ProjectFile.read(skill_md) : ''
       end
 
       def generate_eval(skill_content)

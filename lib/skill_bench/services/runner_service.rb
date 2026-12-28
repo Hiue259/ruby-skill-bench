@@ -126,15 +126,6 @@ module SkillBench
         error_result.merge(eval_name: eval_name, **usage)
       end
 
-      def run_baseline_agent(evaluation, baseline_prompt, provider, config)
-        AgentSpawnerService.call(evaluation, baseline_prompt, provider, config)
-      end
-
-      def run_context_agent(evaluation, skills, skill_context, baseline_prompt, provider, config)
-        context_prompt = PromptBuilderService.build_context(evaluation, skills, skill_context, baseline_prompt)
-        AgentSpawnerService.call(evaluation, context_prompt, provider, config)
-      end
-
       # Runs the baseline and context agents concurrently.
       #
       # The two runs are independent: each spawns its own `Dir.mktmpdir`
@@ -154,10 +145,11 @@ module SkillBench
       # @return [Array(Hash, Hash)] Baseline and context outputs, in that order
       def run_agents_concurrently(evaluation, skills, skill_context, provider, config)
         baseline_prompt = PromptBuilderService.build_baseline(evaluation)
-        runs = [
-          -> { run_baseline_agent(evaluation, baseline_prompt, provider, config) },
-          -> { run_context_agent(evaluation, skills, skill_context, baseline_prompt, provider, config) }
-        ]
+        # Both prompts first: a file that cannot be read stops the run before any request.
+        context_prompt = PromptBuilderService.build_context(evaluation, skills, skill_context, baseline_prompt)
+        runs = [baseline_prompt, context_prompt].map do |prompt|
+          -> { AgentSpawnerService.call(evaluation, prompt, provider, config) }
+        end
         Parallel.map(runs, in_threads: runs.size, &:call)
       end
 

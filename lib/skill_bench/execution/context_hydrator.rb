@@ -3,6 +3,7 @@
 require 'pathname'
 require 'cgi'
 require_relative '../constants'
+require_relative '../project_file'
 
 module SkillBench
   module Execution
@@ -26,6 +27,7 @@ module SkillBench
       # @return [Hash] A result hash with :success, and :response containing the XML formatted :context
       #   and the :skipped files, each with the reason.
       # @raise [TypeError] when the provided source or base path cannot be converted into a pathname.
+      # @raise [SkillBench::ProjectFile::InvalidEncodingError] when a file is not valid UTF-8.
       def self.call(params)
         new(**params).call
       end
@@ -61,6 +63,8 @@ module SkillBench
         xml_context = build_xml(context_files)
 
         { success: true, response: { context: xml_context, skipped: @skipped } }
+      rescue ProjectFile::InvalidEncodingError
+        raise # Running without the file would score a different context.
       rescue StandardError => e
         SkillBench::ErrorLogger.log_error(e, 'Hydration Error')
         error_result(e.message)
@@ -125,7 +129,7 @@ module SkillBench
       # @param file_path [String] Absolute path to an in-limit context file.
       # @return [ContextFile] The path, content, and byte size record.
       def read_context_file(file_path)
-        content = File.read(file_path)
+        content = ProjectFile.read(file_path)
         ContextFile.new(file_path, content, content.bytesize)
       end
 

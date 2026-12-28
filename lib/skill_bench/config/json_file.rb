@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
+require_relative '../project_file'
 
 module SkillBench
   class Config
@@ -15,7 +16,10 @@ module SkillBench
       # @raise [ParseError] if the file is not valid JSON
       # @raise [SystemCallError] if the file cannot be read
       def self.read(path)
-        JSON.parse(File.read(path), symbolize_names: true)
+        JSON.parse(ProjectFile.read(path), symbolize_names: true)
+      rescue ProjectFile::InvalidEncodingError => e
+        # The callers of this method handle ParseError, and end its message themselves.
+        raise ParseError, e.message.delete_suffix('.'), cause: nil
       rescue JSON::ParserError => e
         raise ParseError, "#{path} is not valid JSON#{place(e)}", cause: nil
       end
