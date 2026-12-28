@@ -50,6 +50,8 @@ module SkillBench
 
           assert_includes err, 'gpt-4.1-mini on January 14, 2027'
           assert_includes err, 'gpt-6-luna'
+          # Both variables win over the file, so changing only the file would not help.
+          assert_includes err, 'config.model, SKILL_BENCH_OPENAI_MODEL or OPENAI_MODEL'
           assert_predicate status, :success?
         end
       end
@@ -58,7 +60,7 @@ module SkillBench
         in_project do
           configure(model: 'gpt-6-luna')
 
-          assert_includes skill_bench(%w[validate], 'SKILL_BENCH_OPENAI_MODEL' => 'gpt-4o')[1], WARNING
+          assert_includes skill_bench(%w[validate], { 'SKILL_BENCH_OPENAI_MODEL' => 'gpt-4o' })[1], WARNING
 
           configure({})
           File.write(File.join(@home, 'skill-bench.json'), { providers: { openai: { model: 'gpt-4o' } } }.to_json)
@@ -73,6 +75,16 @@ module SkillBench
           File.write('other.json', { provider: 'openai', config: { model: 'gpt-4o' } }.to_json)
 
           assert_includes skill_bench(%w[validate --config other.json])[1], WARNING
+        end
+      end
+
+      def test_validate_can_still_read_a_config_from_a_pipe
+        in_project do
+          config = { provider: 'openai', config: { model: 'gpt-4o', api_key: 'fake-key' } }.to_json
+          out, _err, status = skill_bench(%w[validate --config /dev/stdin], stdin: config)
+
+          assert_includes out, '[PASS] config'
+          assert_predicate status, :success?
         end
       end
 
@@ -105,6 +117,8 @@ module SkillBench
 
       def warning_from_file(content)
         Models::Config.instance_variable_set(:@loaded, nil)
+        # The Config store is global; keep other tests' models out of this.
+        SkillBench::Config.stubs(:for_provider).returns({})
         content ? File.binwrite('skill-bench.json', content) : FileUtils.rm_f('skill-bench.json')
         capture_io { RetiringModelWarning.call }.join
       end
@@ -113,9 +127,9 @@ module SkillBench
         File.write('skill-bench.json', { provider: 'openai', config: config }.to_json)
       end
 
-      def skill_bench(command, env = {})
+      def skill_bench(command, env = {}, stdin: '')
         Open3.capture3({ 'HOME' => @home, **env }, RbConfig.ruby, '-I', File.join(ROOT, 'lib'),
-                       File.join(ROOT, 'bin', 'skill-bench'), *command)
+                       File.join(ROOT, 'bin', 'skill-bench'), *command, stdin_data: stdin)
       end
 
       def in_project

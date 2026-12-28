@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-OpenAI shuts down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on January 14, 2027. If your `skill-bench.json` names one of them, change `config.model`: upgrading does not change your file.
+OpenAI shuts down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on January 14, 2027. If your `skill-bench.json` names one of them, change `config.model` to `gpt-6-luna`: upgrading does not change your file.
 
 ### Security
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)

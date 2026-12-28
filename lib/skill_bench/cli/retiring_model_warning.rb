@@ -25,7 +25,7 @@ module SkillBench
         return unless MODELS.match?(model)
 
         warn "Warning: OpenAI shuts down #{model} on January 14, 2027. Change the model to gpt-6-luna, " \
-             'in config.model or SKILL_BENCH_OPENAI_MODEL.'
+             'in config.model, SKILL_BENCH_OPENAI_MODEL or OPENAI_MODEL. The variables win over the file.'
       rescue SystemCallError, JSON::ParserError, ArgumentError
         # The command itself reports a config that it cannot use.
       end
