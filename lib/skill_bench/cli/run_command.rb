@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'optparse'
+require_relative 'retiring_model_warning'
 
 module SkillBench
   module Cli
@@ -26,6 +27,7 @@ module SkillBench
         options = { skill_names: [] }
         parser = build_parser(options)
         parser.parse!(@argv)
+        RetiringModelWarning.call
 
         return run_batch(options) if batch_requested?(options)
 

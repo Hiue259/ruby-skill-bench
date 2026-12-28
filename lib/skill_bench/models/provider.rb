@@ -29,6 +29,14 @@ module SkillBench
         @config = config.is_a?(Hash) ? config.transform_keys(&:to_sym) : {}
       end
 
+      # Returns the model to send: from the environment variables or the config, else the provider's default.
+      #
+      # @return [String, nil] The model name, nil for the mock provider
+      def model
+        configured = SkillBench::Config::EnvOverrides.resolve(provider: name, setting: :model, configured: config[:model])
+        configured.to_s.strip.empty? ? default_model : configured
+      end
+
       # Returns the config merged with environment variables, in the order that
       # {SkillBench::Config::EnvOverrides.resolve} defines.
       # The model falls back to the provider's default when none is configured.
@@ -43,7 +51,7 @@ module SkillBench
           merged[setting] = SkillBench::Config::EnvOverrides.resolve(provider: name, setting:, configured: config[setting])
         end
 
-        merged[:model] = default_model if merged[:model].to_s.strip.empty?
+        merged[:model] = model
 
         if merged[:api_key].to_s.empty? && !KEYLESS_PROVIDERS.include?(name)
           raise ArgumentError, "API key not found for provider '#{name}'. Set SKILL_BENCH_#{name.upcase}_API_KEY environment variable or provide in config."

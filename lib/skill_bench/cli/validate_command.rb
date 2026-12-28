@@ -3,6 +3,7 @@
 require 'json'
 require 'optparse'
 require_relative '../config/json_file'
+require_relative 'retiring_model_warning'
 
 module SkillBench
   module Cli
@@ -36,6 +37,7 @@ module SkillBench
       def call
         options = parse_options
         config_path = options[:config] || SkillBench::Config::CONFIG_FILENAME
+        RetiringModelWarning.call(config_path)
         config_data = load_config_data(config_path)
         results = [
           check_criteria(options),
