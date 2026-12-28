@@ -7,10 +7,25 @@ require 'yaml'
 module SkillBench
   class ActionTest < Minitest::Test
     ACTION = YAML.safe_load_file(File.expand_path('../action.yml', __dir__))
+    # Bumping version.rb to a new major fails these tests until the pins follow.
+    MAJOR = Gem::Version.new(SkillBench::VERSION).segments.first
 
-    def test_installs_the_latest_gem_when_version_is_empty
+    def test_installs_this_major_when_version_is_empty
       assert_equal '', ACTION.dig('inputs', 'version', 'default')
-      assert_equal %w[install ruby-skill-bench], gem_arguments(version: '')
+
+      arguments = gem_arguments(version: '')
+
+      assert_equal %w[install ruby-skill-bench --version], arguments[0, 3]
+      assert_match(/\A~> #{MAJOR}\.\d+\z/o, arguments[3])
+    end
+
+    def test_the_ci_examples_pin_this_major
+      installs = Dir[File.expand_path('../examples/ci/*.{md,yml}', __dir__)].flat_map do |file|
+        File.readlines(file, encoding: 'UTF-8').grep(/run: gem install ruby-skill-bench/)
+      end
+
+      refute_empty installs
+      installs.each { |line| assert_match(/-v "~> #{MAJOR}\.\d+"/o, line) }
     end
 
     def test_installs_the_requested_gem_version

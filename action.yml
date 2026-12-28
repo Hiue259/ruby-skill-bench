@@ -42,7 +42,7 @@ inputs:
     required: false
     default: "3.3"
   version:
-    description: "Version of the ruby-skill-bench gem to install, e.g. 2.2.1. Empty installs the latest version."
+    description: "Version of the ruby-skill-bench gem to install, e.g. 2.2.1. Empty installs the newest 2.x from 2.2 on."
     required: false
     default: ""
   args:
@@ -62,12 +62,9 @@ runs:
       shell: bash
       env:
         GEM_VERSION: ${{ inputs.version }}
+      # Without a version, stay on this action's major: a new major can break workflows.
       run: |
-        if [ -n "$GEM_VERSION" ]; then
-          gem install ruby-skill-bench --version "$GEM_VERSION"
-        else
-          gem install ruby-skill-bench
-        fi
+        gem install ruby-skill-bench --version "${GEM_VERSION:-~> 2.2}"
 
     - name: Run skill-bench
       shell: bash

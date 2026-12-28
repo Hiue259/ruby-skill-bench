@@ -41,6 +41,31 @@ jobs:
       - name: Run minitest
         run: bundle exec rake test
 
+  # The gemspec allows json 2 for bundles that need it; Gemfile.lock holds json 3.
+  json2:
+    runs-on: ubuntu-latest
+    env:
+      JSON_VERSION: "~> 2.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      # No bundler-cache: it freezes the lockfile, and json has to resolve again.
+      - name: Install with json 2
+        run: bundle install
+
+      # A block scalar: in a plain one, YAML reads " #" as the start of a comment.
+      - name: Check that json 2 is loaded
+        run: |
+          bundle exec ruby -e 'require "json"; abort "json #{JSON::VERSION}" unless JSON::VERSION.start_with?("2.")'
+
+      - name: Run minitest
+        run: bundle exec rake test
+
   container-integration:
     runs-on: ubuntu-latest
     steps:

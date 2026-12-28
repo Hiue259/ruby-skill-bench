@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
 
+### Changed
+- The gem accepts `json` 2.21.2 or newer as well as 3.x, so it installs next to tools that need `json` below 3. (#202)
+- Without a `version` input, the GitHub Action installs the newest 2.x from 2.2 on instead of the latest gem, and the CI examples pin the same, so 3.0 does not reach them. Action tags up to v2.2.1 still install the latest gem. (#201)
+
 ## [2.2.1] - 2026-12-22
 
 OpenAI shuts down `gpt-4o`, the old default OpenAI model, on January 14, 2027. If your `skill-bench.json` names `gpt-4o`, change `config.model`: upgrading does not change your file.

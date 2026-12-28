@@ -32,9 +32,9 @@ jobs:
         with:
           ruby-version: "3.3"
 
-      # Installs the newest version. Add `-v <version>` to stay on one.
+      # Installs the newest 2.x from 2.2 on. Use `-v <version>` to stay on one release.
       - name: Install ruby-skill-bench
-        run: gem install ruby-skill-bench
+        run: gem install ruby-skill-bench -v "~> 2.2"
 
       # Stops the job early when the config, the key or the criteria have a problem.
       # Only the two steps that need the key can read it.
