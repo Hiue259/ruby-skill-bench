@@ -129,6 +129,8 @@ module SkillBench
       def config_shape_errors(data)
         errors = provider_errors(data[:provider])
         errors.concat(max_execution_time_errors(data[:max_execution_time]))
+        # max_execution_time has its own, stricter check above.
+        errors.concat(SkillBench::Config::CommandSettings.errors(data.except(:max_execution_time)))
         errors << "'config' must be an object" if data.key?(:config) && !data[:config].is_a?(Hash)
         errors
       end

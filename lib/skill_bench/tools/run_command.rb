@@ -67,6 +67,9 @@ module SkillBench
       # runs. When host execution is explicitly allowed, a warning is emitted once
       # per command before running un-isolated on the host.
       #
+      # A command setting with a wrong type refuses every command, in a container
+      # too, so that a typo never loosens a check.
+      #
       # @param command [String] The command to run (e.g. "rspec spec/models").
       # @param working_dir_path [Pathname] The host directory (ignored if container_id present).
       # @param container_id [String, nil] The Docker container ID for isolated execution.
@@ -78,6 +81,9 @@ module SkillBench
 
         base_cmd = argv.first
         return "Error: Command '#{base_cmd}' is blocked for security reasons." if Constants::Tools::DANGEROUS_COMMANDS.include?(base_cmd)
+
+        setting_errors = SkillBench::Config.command_setting_errors
+        return "Error: #{setting_errors.join('; ')}. Commands are refused until skill-bench.json is fixed." if setting_errors.any?
 
         allowed = SkillBench::Config.allowed_commands
         return 'Error: No allowed commands configured. Set allowed_commands in skill-bench.json or use --mode mock.' if allowed.nil?

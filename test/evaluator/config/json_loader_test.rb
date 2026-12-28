@@ -92,6 +92,21 @@ module SkillBench
         end
       end
 
+      def test_wrong_typed_command_setting_warns_with_file_and_name_only
+        with_config_file(allow_host_execution: 'secret-value', allowed_commands: 'other-secret') do |path|
+          result = nil
+          _, stderr = capture_io { result = JsonLoader.call(path) }
+
+          assert result[:success]
+          assert_includes stderr, path.to_s
+          assert_includes stderr, "'allow_host_execution' must be true or false"
+          assert_includes stderr, "'allowed_commands' must be an array"
+          refute_includes stderr, 'secret'
+          # Kept, so that it still overrides the value from the home file.
+          assert_equal 'secret-value', result[:response][:config][:allow_host_execution]
+        end
+      end
+
       private
 
       def with_config_file(payload, &)
