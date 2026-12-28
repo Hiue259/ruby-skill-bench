@@ -149,10 +149,10 @@ This report was printed by the real formatter from example scores:
 | [Comparing skill revisions](docs/blind-comparisons.md) | Compare two versions of a skill fairly |
 | [Docker](docs/docker.md) | Understand the container that commands run in |
 | [Architecture](docs/architecture.md) | Find your way around the code |
-| [Examples](examples/README.md) | Run the offline eval, the Ruby API and the CI template |
-| [Changelog](CHANGELOG.md) | See what changed in each version |
+| [Examples](https://github.com/igmarin/ruby-skill-bench/blob/main/examples/README.md) | Run the offline eval, the Ruby API and the CI template |
+| [Changelog](https://github.com/igmarin/ruby-skill-bench/blob/main/CHANGELOG.md) | See what changed in each version |
 
-To use it in CI, see the [CI example](examples/ci/README.md).
+To use it in CI, see the [CI example](https://github.com/igmarin/ruby-skill-bench/blob/main/examples/ci/README.md).
 
 ## Security in brief
 
@@ -162,7 +162,7 @@ To use it in CI, see the [CI example](examples/ci/README.md).
 - The sandbox limits mistakes. It is not a security boundary, with or without Docker, so read a skill or eval you did not write before you run it.
 - Keep API keys in environment variables and leave `api_key` as `null` in `skill-bench.json`.
 
-See [SECURITY.md](SECURITY.md) for the threat model and for how to report a vulnerability privately.
+See [SECURITY.md](https://github.com/igmarin/ruby-skill-bench/blob/main/SECURITY.md) for the threat model and for how to report a vulnerability privately.
 
 ## Files to ignore in Git
 
@@ -188,8 +188,8 @@ The [ecosystem overview](https://github.com/igmarin/agent-mcp-runtime/blob/main/
 
 ## Contributing and support
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) explains the development setup and checks.
-- [ROADMAP.md](ROADMAP.md) lists planned work.
+- [CONTRIBUTING.md](https://github.com/igmarin/ruby-skill-bench/blob/main/CONTRIBUTING.md) explains the development setup and checks.
+- [ROADMAP.md](https://github.com/igmarin/ruby-skill-bench/blob/main/ROADMAP.md) lists planned work.
 - [GitHub Issues](https://github.com/igmarin/ruby-skill-bench/issues) is the place for bugs and questions. Include your Ruby version, the output of `gem list ruby-skill-bench`, the command you ran and the error. Remove any API key first.
 
 ## License

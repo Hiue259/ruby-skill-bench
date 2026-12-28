@@ -16,6 +16,7 @@ OpenAI shuts down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini` on Janua
 - `run`, `compare`, `eval generate` and `validate` warn on stderr when the OpenAI model is one that shuts down on January 14, 2027. Reports on stdout and exit codes stay the same. (#236)
 
 ### Fixed
+- Links in the installed gem point to packaged docs or the source repository, and package verification rejects missing relative link targets. Gem metadata links to the documentation, changelog and issue tracker. (#231)
 - A tool result with bytes that are not UTF-8, such as from a binary file, no longer fails the eval. Those bytes are replaced before the result is sent, cached or reported. (#203)
 - Tool arguments that are not a JSON object with the required string values now return an error to the model. Before, `write_file` could create a file named `path`, or write an empty file when `content` was missing. (#205)
 - Config, skill and eval files are read as UTF-8 whatever the locale, so a non-ASCII character no longer fails a run under `LANG=C`. A file that is not valid UTF-8 now stops the run and is named. (#204)
