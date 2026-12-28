@@ -13,6 +13,8 @@ class LiveTestScriptTest < Minitest::Test
   def setup
     super
     @env = ENV.to_h
+    @home = Dir.mktmpdir('live_test_home') # your ~/skill-bench.json must not steer these tests
+    ENV['HOME'] = @home
     ENV['SKILL_BENCH_OPENAI_API_KEY'] = 'test-key'
     %w[SKILL_BENCH_OPENAI_MODEL SKILL_BENCH_OPENAI_BASE_URL OPENAI_BASE_URL SKILL_BENCH_CACHE].each { |name| ENV.delete(name) }
     SkillBench::Execution::Sandbox.any_instance.stubs(:docker_available?).returns(false)
@@ -21,6 +23,7 @@ class LiveTestScriptTest < Minitest::Test
   def teardown
     ENV.replace(@env)
     SkillBench::Config.reset
+    FileUtils.remove_entry(@home)
     super # webmock/minitest resets the recorded requests here
   end
 
@@ -83,7 +86,21 @@ class LiveTestScriptTest < Minitest::Test
     passed, output = run_live_test
 
     refute passed
-    assert_includes output, 'https://proxy.example.com'
+    assert_includes output, 'SKILL_BENCH_OPENAI_BASE_URL'
+    refute_includes output, 'proxy.example.com'
+    assert_not_requested :post, /chat/
+  end
+
+  def test_sends_nothing_when_the_home_config_moves_the_request_path
+    config = { providers: { openai: { request_path: 'https://elsewhere.example.com/v1/chat/completions' } } }
+    File.write(File.join(@home, 'skill-bench.json'), JSON.generate(config))
+    stub_api
+
+    passed, output = run_live_test
+
+    refute passed
+    assert_includes output, 'request_path'
+    refute_includes output, 'elsewhere.example.com'
     assert_not_requested :post, /chat/
   end
 

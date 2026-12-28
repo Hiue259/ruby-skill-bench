@@ -1,4 +1,3 @@
-#!/usr/bin/env ruby
 # frozen_string_literal: true
 
 # Release check of the default OpenAI model against the live API (paid, a few cents):
@@ -20,13 +19,16 @@ module LiveTest
   MODEL = 'gpt-6-luna'
   EVAL = 'refactor-process'
   ROOT = File.expand_path('..', __dir__)
+  # The only address this check may send your key to.
+  ENDPOINT = 'https://api.openai.com/v1/chat/completions'
   # A reply that ends like this is scored as a normal answer by the library (#209).
   BAD_FINISH_REASONS = %w[length content_filter].freeze
 
-  # Notes every request the clients send while {LiveTest.run} is running.
+  # Checks and notes every request the clients send while {LiveTest.run} is running.
   module Recorder
     # @return [Faraday::Response] the response, unchanged
     def execute(connection, path, headers:, body:)
+      LiveTest.check_destination!(connection, path)
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       response = super
       LiveTest.record(body, response, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
@@ -48,6 +50,20 @@ module LiveTest
       end
     ensure
       @replies = nil
+    end
+
+    # Stops a request to any other address before it is sent. A `base_url` or a
+    # `request_path` can move it. Does nothing outside {run}.
+    #
+    # @param connection [Faraday::Connection] the client's connection
+    # @param path [String] the request path
+    # @return [void]
+    # @raise [ArgumentError] naming the settings, never their values
+    def check_destination!(connection, path)
+      return unless @replies
+      return if connection.build_exclusive_url(path).to_s == ENDPOINT
+
+      raise ArgumentError, "not sent: the address is not #{ENDPOINT}. Check base_url and request_path in ~/skill-bench.json and the OpenAI variables."
     end
 
     # Notes one reply. Does nothing outside {run}.
@@ -85,7 +101,7 @@ module LiveTest
 
       model, base_url = provider[:config].values_at(:model, :base_url)
       return passed?(out, ["configured model is #{model}, not #{MODEL}; unset the variable that names it"]) unless model == MODEL
-      return passed?(out, ["configured base_url is #{base_url}, not the OpenAI API; unset the variable that names it"]) if base_url
+      return passed?(out, ['a base_url is configured; unset SKILL_BENCH_OPENAI_BASE_URL or OPENAI_BASE_URL']) if base_url
 
       result = SkillBench::Services::RunnerService.call(eval_name: EVAL, skill_names: [EVAL])
       describe(out, result)
