@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A tool result with bytes that are not UTF-8, such as from a binary file, no longer fails the eval. Those bytes are replaced before the result is sent, cached or reported. (#203)
 - Tool arguments that are not a JSON object with the required string values now return an error to the model. Before, `write_file` could create a file named `path`, or write an empty file when `content` was missing. (#205)
+- Config, skill and eval files are read as UTF-8 whatever the locale, so a non-ASCII character no longer fails a run under `LANG=C`. A file that is not valid UTF-8 now stops the run and is named. (#204)
 
 ### Changed
 - `gpt-6-luna`, the default OpenAI model since 2.2.1, has now run an eval against the live API, with tool calls and both judge requests. (#200)

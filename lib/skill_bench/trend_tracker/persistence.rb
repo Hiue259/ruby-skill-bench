@@ -101,7 +101,7 @@ module SkillBench
       # @return [Array<Hash>] The entries in it.
       # @raise [JSON::ParserError] when it does not hold a list of entries.
       def parse(path)
-        entries = JSON.parse(File.read(path), symbolize_names: true)
+        entries = JSON.parse(File.read(path, encoding: Encoding::UTF_8), symbolize_names: true)
         return entries if entries.is_a?(Array) && entries.all?(Hash)
 
         raise JSON::ParserError, 'not a list of entries'

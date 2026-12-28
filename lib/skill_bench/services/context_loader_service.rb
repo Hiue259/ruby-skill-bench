@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative '../project_file'
+
 module SkillBench
   module Services
     # Loads and combines skill context from SKILL.md files.
@@ -35,7 +37,7 @@ module SkillBench
       # @return [String] The skill context or empty string if not found
       def load_skill_context(skill)
         skill_md = File.join(skill.path, 'SKILL.md')
-        File.exist?(skill_md) ? File.read(skill_md) : ''
+        File.exist?(skill_md) ? ProjectFile.read(skill_md) : ''
       end
     end
   end

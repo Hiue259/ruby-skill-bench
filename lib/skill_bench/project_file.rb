@@ -3,10 +3,25 @@
 require 'fileutils'
 
 module SkillBench
-  # Writes files into the project. A cloned repository can contain symlinks, so
-  # a link must not lead a write to a file outside the project.
+  # Reads and writes files of the project. A cloned repository can contain
+  # symlinks, so a link must not lead a write to a file outside the project.
   module ProjectFile
+    # A project file that is not valid UTF-8. The message names the file only.
+    class InvalidEncodingError < RuntimeError; end
+
     module_function
+
+    # Reads a file as UTF-8, whatever the locale of the process.
+    #
+    # @param path [String, Pathname] The file.
+    # @return [String] Its content.
+    # @raise [InvalidEncodingError] when it is not valid UTF-8.
+    def read(path)
+      content = File.read(path, encoding: Encoding::UTF_8)
+      return content if content.valid_encoding?
+
+      raise InvalidEncodingError, "#{path} is not valid UTF-8."
+    end
 
     # Writes a file and creates its directories.
     #
