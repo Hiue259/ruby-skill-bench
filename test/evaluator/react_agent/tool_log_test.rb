@@ -45,6 +45,12 @@ module SkillBench
       assert(log.all? { |entry| entry[:argument] == '' })
     end
 
+    def test_a_read_refused_for_its_arguments_is_an_error
+      entries = build([['read_file', {}, 'Error: Invalid arguments. Missing: path.']])
+
+      assert_equal 'error', entries.first[:status]
+    end
+
     def test_tolerates_binary_tool_output
       statuses = build([['read_file', { path: 'a.png' }, "\xFF"], ['run_command', { command: 'cat a.png' }, "Exit Status: 0\nSTDOUT:\n\xFF"]])
                  .map { |entry| entry[:status] }
