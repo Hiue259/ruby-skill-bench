@@ -14,7 +14,7 @@ class LiveTestScriptTest < Minitest::Test
     super
     @env = ENV.to_h
     ENV['SKILL_BENCH_OPENAI_API_KEY'] = 'test-key'
-    %w[SKILL_BENCH_OPENAI_MODEL SKILL_BENCH_OPENAI_BASE_URL OPENAI_BASE_URL].each { |name| ENV.delete(name) }
+    %w[SKILL_BENCH_OPENAI_MODEL SKILL_BENCH_OPENAI_BASE_URL OPENAI_BASE_URL SKILL_BENCH_CACHE].each { |name| ENV.delete(name) }
     SkillBench::Execution::Sandbox.any_instance.stubs(:docker_available?).returns(false)
   end
 
