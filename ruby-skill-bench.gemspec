@@ -11,8 +11,8 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/igmarin/ruby-skill-bench'
   spec.description   = <<~DESC
     ruby-skill-bench orchestrates evaluation runs of AI coding agents
-    inside isolated git sandboxes, then scores the results using deterministic
-    and LLM-powered judges.
+    inside isolated git sandboxes, then scores the results using an
+    LLM-powered judge.
   DESC
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.3'
@@ -40,5 +40,8 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'json',     '>= 2.21.2', '< 4'
   spec.add_dependency 'parallel', '~> 2.0'
   spec.metadata['rubygems_mfa_required'] = 'true'
-  spec.metadata['source_code_uri'] = 'https://github.com/igmarin/ruby-skill-bench'
+  spec.metadata['source_code_uri'] = spec.homepage
+  spec.metadata['changelog_uri'] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata['documentation_uri'] = "#{spec.homepage}/blob/main/README.md"
+  spec.metadata['bug_tracker_uri'] = "#{spec.homepage}/issues"
 end

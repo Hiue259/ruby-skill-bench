@@ -37,7 +37,7 @@ Result -> OutputFormatter (human / json / junit / html)
 
 Dependencies point inward: the CLI calls commands and services, services call agents, the judge and clients. Agents do not load eval config, and clients know nothing about evals. No CLI command calls a provider directly. `validate` creates a client only to list its missing settings, without a network call.
 
-To add a provider or a command, follow [CONTRIBUTING.md](../CONTRIBUTING.md).
+To add a provider or a command, follow [CONTRIBUTING.md](https://github.com/igmarin/ruby-skill-bench/blob/main/CONTRIBUTING.md).
 
 ## Eval run lifecycle
 
@@ -129,7 +129,7 @@ Inlines files as XML, only for evals whose `metadata.json` has `"context_mode": 
 | Config store | `lib/skill_bench/config.rb` |
 | Provider list and default models | `lib/skill_bench/clients/provider_schemas.rb` |
 
-For the other files, see [`lib/skill_bench/README.md`](../lib/skill_bench/README.md) and the READMEs it links to.
+For the other files, see [`lib/skill_bench/README.md`](https://github.com/igmarin/ruby-skill-bench/blob/main/lib/skill_bench/README.md) and the READMEs it links to.
 
 ## Code that `skill-bench run` does not use
 

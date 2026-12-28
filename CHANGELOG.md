@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A syntax error in `skill-bench.json` no longer prints the parser's message, which could include part of an API key stored there. Every command names the file instead, with the line and column when the JSON parser reports them. (#199)
 
 ### Fixed
+- Links in the installed gem point to packaged docs or the source repository, and package verification rejects missing relative link targets. Gem metadata links to the documentation, changelog and issue tracker. (#231)
 - A tool result with bytes that are not UTF-8, such as from a binary file, no longer fails the eval. Those bytes are replaced before the result is sent, cached or reported. (#203)
 - Tool arguments that are not a JSON object with the required string values now return an error to the model. Before, `write_file` could create a file named `path`, or write an empty file when `content` was missing. (#205)
 - Config, skill and eval files are read as UTF-8 whatever the locale, so a non-ASCII character no longer fails a run under `LANG=C`. A file that is not valid UTF-8 now stops the run and is named. (#204)

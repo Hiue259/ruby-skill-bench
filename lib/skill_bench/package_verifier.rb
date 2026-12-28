@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 require 'rubygems/package'
+require 'pathname'
+require 'tmpdir'
+require 'uri'
 require_relative 'error_logger'
 
 module SkillBench
@@ -31,6 +34,10 @@ module SkillBench
       lib/skill_bench/runner.rb
     ].freeze
 
+    INLINE_LINK = /\]\(\s*(?:<([^>\n]+)>|([^\s)]+))/
+    REFERENCE_LINK = /^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|([^\s]+))/
+    private_constant :INLINE_LINK, :REFERENCE_LINK
+
     # Verifies that a gem package includes required release files.
     #
     # @param package_path [String] path to the built `.gem` file
@@ -54,9 +61,13 @@ module SkillBench
     #
     # @return [Hash] result envelope with package verification details
     def call
-      files = packaged_files
+      package = Gem::Package.new(@package_path)
+      files = package.spec.files
       missing = @required_files - files
       return failure("Missing packaged files: #{missing.join(', ')}") if missing.any?
+
+      broken = broken_links(package, files)
+      return failure("Missing packaged link targets: #{broken.join(', ')}") if broken.any?
 
       { success: true, response: { missing_files: [], packaged_files: files } }
     rescue StandardError => e
@@ -66,8 +77,44 @@ module SkillBench
 
     private
 
-    def packaged_files
-      Gem::Package.new(@package_path).spec.files
+    def broken_links(package, files)
+      Dir.mktmpdir do |dir|
+        package.extract_files(dir, '*.md')
+        files.grep(/\.md\z/).flat_map do |file|
+          targets = markdown_targets(File.read(File.join(dir, file), encoding: 'UTF-8'))
+          targets.reject { |target| packaged_target?(files, file, target) }.map { |target| "#{file}: #{target}" }
+        end
+      end
+    end
+
+    def markdown_targets(markdown)
+      prose = markdown_prose(markdown)
+      prose.scan(INLINE_LINK).concat(prose.scan(REFERENCE_LINK)).map { |angled, plain| angled || plain }.uniq
+    end
+
+    def markdown_prose(markdown)
+      fence = nil
+      markdown.lines.filter_map do |line|
+        marker = line[/\A {0,3}(`{3,}|~{3,})/, 1]
+        if fence
+          fence = nil if marker&.start_with?(fence)
+          next
+        end
+        if marker
+          fence = marker
+          next
+        end
+
+        line.gsub(/(`+).*?\1/, '')
+      end.join
+    end
+
+    def packaged_target?(files, source, target)
+      return true if target.match?(%r{\A(?:[a-z][a-z\d+.-]*:|[/#?])}i)
+
+      path = URI::DEFAULT_PARSER.unescape(target.split(/[?#]/, 2).first)
+      resolved = Pathname.new(File.join(File.dirname(source), path)).cleanpath.to_s
+      files.include?(resolved) || files.any? { |file| file.start_with?("#{resolved}/") }
     end
 
     def failure(message)
