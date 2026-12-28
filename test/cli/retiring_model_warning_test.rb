@@ -88,6 +88,16 @@ module SkillBench
         end
       end
 
+      # On macOS a redirected /dev/stdin is a regular file that shares one read position.
+      def test_validate_can_still_read_a_redirected_config
+        in_project do
+          configure(model: 'gpt-4o', api_key: 'fake-key')
+
+          assert system({ 'HOME' => @home }, RbConfig.ruby, '-I', File.join(ROOT, 'lib'), File.join(ROOT, 'bin', 'skill-bench'),
+                        'validate', '--config', '/dev/stdin', in: 'skill-bench.json', out: File::NULL, err: File::NULL)
+        end
+      end
+
       def test_matches_the_four_models_and_their_snapshots_only
         in_project do
           %w[gpt-4o gpt-4o-mini gpt-4.1 gpt-4.1-mini gpt-4o-2024-08-06 gpt-4.1-mini-2025-04-14].each do |model|

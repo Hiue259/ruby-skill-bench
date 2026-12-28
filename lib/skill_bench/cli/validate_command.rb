@@ -37,9 +37,9 @@ module SkillBench
       def call
         options = parse_options
         config_path = options[:config] || SkillBench::Config::CONFIG_FILENAME
-        # A pipe can be read only once, and the checks below need it.
-        RetiringModelWarning.call(config_path) if File.file?(config_path)
         config_data = load_config_data(config_path)
+        # After the checks have their data: a pipe or a redirected file can be read only once.
+        RetiringModelWarning.call(config_path) if File.file?(config_path)
         results = [
           check_criteria(options),
           check_eval_files(options),
