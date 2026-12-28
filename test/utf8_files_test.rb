@@ -143,8 +143,8 @@ class Utf8FilesTest < Minitest::Test
     skill_bench(dir, 'run', 'demo', '--skill', 'demo', '--format', 'json')
   end
 
-  def skill_bench(dir, *arguments)
-    output, status = Open3.capture2e(C_LOCALE, RbConfig.ruby, '-I', LIB, EXE, *arguments, chdir: dir, binmode: true)
+  def skill_bench(dir, *)
+    output, status = Open3.capture2e(C_LOCALE, RbConfig.ruby, '-I', LIB, EXE, *, chdir: dir, binmode: true)
     [output.force_encoding(Encoding::UTF_8), status]
   end
 
